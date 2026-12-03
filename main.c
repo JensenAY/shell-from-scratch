@@ -8,6 +8,8 @@
 #define PATH_MAX 1024
 
 
+  char cwd[PATH_MAX];
+
 int get_location(char* directory, size_t size) {
   if (getcwd(directory, size) != NULL) {
   } else {
@@ -27,7 +29,7 @@ int read_input(char *line, int command_len, char* symbol, char* wd) {
 
   // Got to get this to read out the line, then take that line and start a new line with >
   while (fgets(line, command_len, stdin)) {
-    fprintf(stdout, "Line: %s\n", line);
+    fprintf(stdout, "Line: %s", line);
     fprintf(stdout, "%s%s", wd, symbol);
 
   };
@@ -40,7 +42,6 @@ int main(void) {
   char i[MAX_COMMAND_LENGTH];
 
 
-  char cwd[PATH_MAX];
   get_location(cwd, sizeof(cwd));
 
   printf("%s", cwd);
