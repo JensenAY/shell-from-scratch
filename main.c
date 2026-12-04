@@ -52,7 +52,8 @@ int read_input(char *line, char **args) {
     // Used to log the args usedd (TODO: Remove)
      fprintf(stdout, "Arg Count: [%d] \n", arg_count);
     for (int i = 0 ; i < arg_count ; i++) {
-      if (i == arg_count) {
+      if (i == arg_count - 1) {
+        fprintf(stdout, "%d : %s", i, args[i]);
         break;
       };
 
