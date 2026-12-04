@@ -77,5 +77,10 @@ int main(void) {
   get_location(cwd, sizeof(cwd));
   read_input(i, args);
 
+  // now with args read i want to execute
+  // TODO: Create a built in commands first. then the fork to exec sys commands.
+  // Figure out own built in and create the following
+  // cd / pwd / history (idk something that is how this was built);
+
   return 0;
 };
