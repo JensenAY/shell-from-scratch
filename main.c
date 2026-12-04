@@ -1,14 +1,31 @@
 #include <stdio.h>
+#include <string.h>
 #include <unistd.h>
 
 #define MAX_COMMAND_LENGTH 1024
-#define MAX_ARGS_LENGTH 1024
+#define MAX_ARGS 1024
 
 #define TEXT_SYMBOL " % "
 #define PATH_MAX 1024
+#define TOKEN_SEPS " \t"
 
 
   char cwd[PATH_MAX];
+
+int l_read (char *line, char **args) {
+  int i = 0;
+
+  char *token = strtok(line, TOKEN_SEPS);
+
+  while (token != NULL && i < MAX_ARGS - 1) {
+    args[i++] = token;
+    token = strtok(NULL, TOKEN_SEPS);
+  }
+
+  args[i] = NULL;
+
+  return i;
+};
 
 int get_location(char* directory, size_t size) {
   if (getcwd(directory, size) != NULL) {
@@ -21,16 +38,29 @@ int get_location(char* directory, size_t size) {
 };
 
 
-int read_input(char *line, int command_len, char* symbol, char* wd) {
+int read_input(char *line, char **args) {
 
     // Print inital line / text symbol
-    fprintf(stdout, "%s%s", symbol, line);
+    fprintf(stdout, "%s%s%s", cwd, TEXT_SYMBOL, line);
 
 
   // Got to get this to read out the line, then take that line and start a new line with >
-  while (fgets(line, command_len, stdin)) {
-    fprintf(stdout, "Line: %s", line);
-    fprintf(stdout, "%s%s", wd, symbol);
+  while (fgets(line, MAX_ARGS, stdin)) {
+    int arg_count = l_read(line, args);
+
+    
+    // Used to log the args usedd (TODO: Remove)
+     fprintf(stdout, "Arg Count: [%d] \n", arg_count);
+    for (int i = 0 ; i < arg_count ; i++) {
+      if (i == arg_count) {
+        break;
+      };
+
+      fprintf(stdout, "%d : %s \n", i, args[i]);
+    }
+    
+    // Start the new line with cwd and symbol
+    fprintf(stdout, "%s%s", cwd, TEXT_SYMBOL);
 
   };
 
@@ -40,13 +70,11 @@ int read_input(char *line, int command_len, char* symbol, char* wd) {
 
 int main(void) {
   char i[MAX_COMMAND_LENGTH];
+  char *args[MAX_ARGS];
 
 
   get_location(cwd, sizeof(cwd));
-
-  printf("%s", cwd);
-
-  read_input(i, MAX_COMMAND_LENGTH, TEXT_SYMBOL, cwd);
+  read_input(i, args);
 
   return 0;
 };
