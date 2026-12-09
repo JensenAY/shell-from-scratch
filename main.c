@@ -12,6 +12,20 @@
 
   char cwd[PATH_MAX];
 
+
+typedef struct Builtin_Command {
+
+} Builtin_Command;
+
+int builtin_cd (char *cwd, char *command) {
+  if (chdir(command) != 0) {
+    fprintf(stdout, "Coult not execute %s", command);
+    return -1;
+  }
+  
+  return 0;
+  };
+
 int l_read (char *line, char **args) {
   int i = 0;
 
