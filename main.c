@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include <ctype.h>
 
 #define MAX_COMMAND_LENGTH 1024
 #define MAX_ARGS 1024
@@ -13,9 +14,36 @@
   char cwd[PATH_MAX];
 
 
-typedef struct Builtin_Command {
+typedef enum Builtin {
+  CD,
+  PWD,
+  INVALID,
+} Builtin;
 
-} Builtin_Command;
+Builtin builtin_code(char* cmd) {
+  // To make text lowercase / normalize
+  for (int i = 0; cmd[i]; i++) {
+    cmd[i] = tolower(cmd[i]);
+  };
+
+  if (!strncmp(cmd, "cd", 2)) {
+    return CD;
+  } else if (!strncmp(cmd, "pwd", 3)) {
+    return PWD;
+  } else {
+    return INVALID;
+  };
+};
+
+int is_builtin(char* cmd) {
+  // If command does not equal INVALID return index
+  if (builtin_code(cmd) != INVALID) {
+    return builtin_code(cmd);
+  }
+
+  // IF invalid return -1;
+  return -1;
+}
 
 int builtin_cd (char *cwd, char *command) {
   if (chdir(command) != 0) {
@@ -52,7 +80,7 @@ int get_location(char* directory, size_t size) {
 };
 
 
-int read_input(char *line, char **args) {
+int handle_input(char *line, char **args) {
 
     // Print inital line / text symbol
     fprintf(stdout, "%s%s%s", cwd, TEXT_SYMBOL, line);
@@ -73,10 +101,16 @@ int read_input(char *line, char **args) {
 
       fprintf(stdout, "%d : %s \n", i, args[i]);
     }
+
+    if (!is_builtin(args[0])) {
+      // TODO: Execute implemented and builtin command
+    };
+
+    // TODO: Fork and run sys commands
     
+
     // Start the new line with cwd and symbol
     fprintf(stdout, "%s%s", cwd, TEXT_SYMBOL);
-
   };
 
  return 0;
@@ -89,12 +123,7 @@ int main(void) {
 
 
   get_location(cwd, sizeof(cwd));
-  read_input(i, args);
-
-  // now with args read i want to execute
-  // TODO: Create a built in commands first. then the fork to exec sys commands.
-  // Figure out own built in and create the following
-  // cd / pwd / history (idk something that is how this was built);
+  handle_input(i, args);
 
   return 0;
 };
