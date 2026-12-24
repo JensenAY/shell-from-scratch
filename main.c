@@ -1,7 +1,9 @@
+#include <errno.h>
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
 #include <ctype.h>
+#include <sys/errno.h>
 
 #define MAX_COMMAND_LENGTH 1024
 #define MAX_ARGS 1024
@@ -10,8 +12,18 @@
 #define PATH_MAX 1024
 #define TOKEN_SEPS " \t"
 
+// THIS IS THE MAIN WORKDING DIRECTORY
+char cwd[PATH_MAX];
 
-  char cwd[PATH_MAX];
+int get_location(char* directory, size_t size) {
+  if (getcwd(directory, size) != NULL) {
+  } else {
+    perror("get_location error");
+    return -1;
+  }
+
+  return 0;
+};
 
 
 typedef enum Builtin {
@@ -45,14 +57,7 @@ int is_builtin(char* cmd) {
   return -1;
 }
 
-int builtin_cd (char *cwd, char *command) {
-  if (chdir(command) != 0) {
-    fprintf(stdout, "Coult not execute %s", command);
-    return -1;
-  }
-  
-  return 0;
-  };
+
 
 int l_read (char *line, char **args) {
   int i = 0;
@@ -69,22 +74,50 @@ int l_read (char *line, char **args) {
   return i;
 };
 
-int get_location(char* directory, size_t size) {
-  if (getcwd(directory, size) != NULL) {
-  } else {
-    perror("get_location error");
-    return -1;
-  }
+void builtin_cd (char** args, size_t arg_count) {
+  if (arg_count == 0) {
+    printf("Missing path \n");
+  };
 
-  return 0;
+  char* str_dir = args[0];
+  int str_len = strnlen(str_dir, sizeof(str_dir));
+
+
+
+  if (chdir(str_dir) != 0) {
+      fprintf(stdout, "THIS IS STRDIR %s \n", str_dir);
+
+      printf("Error Code: %d\n", errno);
+      perror("Error");
+  };
+
+
+  get_location(cwd, sizeof(cwd));
+  fprintf(stdout, "NEW DIRECTORY IS %s \n", cwd);
+  return;
+  };
+
+void builtin_impl_pwd (char** args, size_t arg_count) {
+  get_location(cwd, sizeof(cwd));
+
+  fprintf(stdout, "%s \n", cwd);
 };
 
+void (*BUILTIN_FUNCTIONS[])(char** args, size_t arg_count) = {
+  [ CD ] = builtin_cd,
+  [ PWD ] = builtin_impl_pwd,
+};
+
+void execute_builtin(char* cmd, char** args, size_t arg_count) {
+  int builtin_index = is_builtin(cmd);
+
+  BUILTIN_FUNCTIONS[builtin_index](args, arg_count);
+};
 
 int handle_input(char *line, char **args) {
 
     // Print inital line / text symbol
     fprintf(stdout, "%s%s%s", cwd, TEXT_SYMBOL, line);
-
 
   // Got to get this to read out the line, then take that line and start a new line with >
   while (fgets(line, MAX_ARGS, stdin)) {
@@ -102,8 +135,9 @@ int handle_input(char *line, char **args) {
       fprintf(stdout, "%d : %s \n", i, args[i]);
     }
 
-    if (!is_builtin(args[0])) {
-      // TODO: Execute implemented and builtin command
+    if (is_builtin(args[0]) != INVALID) {
+      fprintf(stdout, "BUILTIN CMD IS %s \n", args[0]);
+      execute_builtin(args[0], (args + 1), arg_count - 1);
     };
 
     // TODO: Fork and run sys commands
