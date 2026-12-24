@@ -54,7 +54,7 @@ int is_builtin(char* cmd) {
   }
 
   // IF invalid return -1;
-  return -1;
+  return INVALID;
 }
 
 
@@ -76,24 +76,20 @@ int l_read (char *line, char **args) {
 
 void builtin_cd (char** args, size_t arg_count) {
   if (arg_count == 0) {
-    printf("Missing path \n");
+    printf("Missing desired directory\n");
+    return;
   };
 
-  char* str_dir = args[0];
-  int str_len = strnlen(str_dir, sizeof(str_dir));
+  char* prev_dir = cwd;
+  char* new_dir = args[0];
 
-
-
-  if (chdir(str_dir) != 0) {
-      fprintf(stdout, "THIS IS STRDIR %s \n", str_dir);
-
-      printf("Error Code: %d\n", errno);
-      perror("Error");
+  if (!chdir(new_dir)) {
+    get_location(cwd, sizeof(cwd));
+    return;
+  } else {
+    perror("Error");
   };
 
-
-  get_location(cwd, sizeof(cwd));
-  fprintf(stdout, "NEW DIRECTORY IS %s \n", cwd);
   return;
   };
 
@@ -123,12 +119,17 @@ int handle_input(char *line, char **args) {
   while (fgets(line, MAX_ARGS, stdin)) {
     int arg_count = l_read(line, args);
 
-    
+    // Remove trailing / normalize the last argument...
+    char* l_arg = args[arg_count - 1];
+    l_arg[strlen(l_arg) - 1] = '\0';
+    args[arg_count - 1] = l_arg;
+
+
     // Used to log the args usedd (TODO: Remove)
      fprintf(stdout, "Arg Count: [%d] \n", arg_count);
     for (int i = 0 ; i < arg_count ; i++) {
       if (i == arg_count - 1) {
-        fprintf(stdout, "%d : %s", i, args[i]);
+        fprintf(stdout, "%d : %s \n", i, args[i]);
         break;
       };
 
@@ -136,8 +137,8 @@ int handle_input(char *line, char **args) {
     }
 
     if (is_builtin(args[0]) != INVALID) {
-      fprintf(stdout, "BUILTIN CMD IS %s \n", args[0]);
       execute_builtin(args[0], (args + 1), arg_count - 1);
+
     };
 
     // TODO: Fork and run sys commands
