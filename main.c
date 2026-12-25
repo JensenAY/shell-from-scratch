@@ -66,7 +66,8 @@ int l_read (char *line, char **args) {
 
   char *token = strtok(line, TOKEN_SEPS);
 
-  while (token != NULL && i < MAX_ARGS - 1) {
+  // Remove blank " " tokens
+  while (( token != NULL ) && i < MAX_ARGS - 1) {
     args[i++] = token;
     token = strtok(NULL, TOKEN_SEPS);
   }
