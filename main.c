@@ -1,9 +1,11 @@
 #include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include <ctype.h>
 #include <sys/errno.h>
+#include <sys/wait.h>
 
 #define MAX_COMMAND_LENGTH 1024
 #define MAX_ARGS 1024
@@ -76,7 +78,7 @@ int l_read (char *line, char **args) {
 
 void builtin_cd (char** args, size_t arg_count) {
   if (arg_count == 0) {
-    printf("Missing desired directory\n");
+    printf("Error: Missing desired directory\n");
     return;
   };
 
@@ -110,6 +112,22 @@ void execute_builtin(char* cmd, char** args, size_t arg_count) {
   BUILTIN_FUNCTIONS[builtin_index](args, arg_count);
 };
 
+void execute_command(char** args, size_t arg_count) {
+  pid_t p = fork();
+
+  if (p < 0) {
+    perror("Fork failed");
+  } else if (p == 0) {
+    if (execvp(args[0], args) != 0) {
+      printf("Invalid command %s \n", args[0]);
+    };
+  } else {
+    wait(NULL);
+  };
+
+  return;
+};
+
 int handle_input(char *line, char **args) {
 
     // Print inital line / text symbol
@@ -119,7 +137,7 @@ int handle_input(char *line, char **args) {
   while (fgets(line, MAX_ARGS, stdin)) {
     int arg_count = l_read(line, args);
 
-    // Remove trailing / normalize the last argument...
+    // Remove trailing final char / normalize the last argument / Add a final char to say it is end of string ...
     char* l_arg = args[arg_count - 1];
     l_arg[strlen(l_arg) - 1] = '\0';
     args[arg_count - 1] = l_arg;
@@ -138,11 +156,9 @@ int handle_input(char *line, char **args) {
 
     if (is_builtin(args[0]) != INVALID) {
       execute_builtin(args[0], (args + 1), arg_count - 1);
-
+    } else {
+      execute_command(args, arg_count);
     };
-
-    // TODO: Fork and run sys commands
-    
 
     // Start the new line with cwd and symbol
     fprintf(stdout, "%s%s", cwd, TEXT_SYMBOL);
