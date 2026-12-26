@@ -120,7 +120,7 @@ void execute_command(char** args, size_t arg_count) {
     perror("Fork failed");
   } else if (p == 0) {
     if (execvp(args[0], args) != 0) {
-      printf("Invalid command %s \n", args[0]);
+      printf("Error: Invalid command %s \n", args[0]);
     };
   } else {
     wait(NULL);
@@ -145,15 +145,15 @@ int handle_input(char *line, char **args) {
 
 
     // Used to log the args usedd (TODO: Remove)
-     fprintf(stdout, "Arg Count: [%d] \n", arg_count);
-    for (int i = 0 ; i < arg_count ; i++) {
-      if (i == arg_count - 1) {
-        fprintf(stdout, "%d : %s \n", i, args[i]);
-        break;
-      };
-
-      fprintf(stdout, "%d : %s \n", i, args[i]);
-    }
+//     fprintf(stdout, "Arg Count: [%d] \n", arg_count);
+//    for (int i = 0 ; i < arg_count ; i++) {
+//      if (i == arg_count - 1) {
+//        fprintf(stdout, "%d : %s \n", i, args[i]);
+//        break;
+//      };
+//
+//      fprintf(stdout, "%d : %s \n", i, args[i]);
+//    }
 
     if (is_builtin(args[0]) != INVALID) {
       execute_builtin(args[0], (args + 1), arg_count - 1);
